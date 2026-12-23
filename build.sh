@@ -22,7 +22,7 @@ if [[ ${1:-} != release ]]; then echo "$out/unsigned.apk"; exit 0; fi
 : "${BR_KEYSTORE:?Specify the PKCS12 signing keystore}"
 : "${BR_PASSWORD_FILE:?Specify the password file}"
 mkdir -p dist
-name=BlueRingRelay-0.3.0-release.apk
+name=BlueRingRelay-0.3.1-release.apk
 "$b/apksigner" sign --ks "$BR_KEYSTORE" --ks-pass "file:$BR_PASSWORD_FILE" \
   --v4-signing-enabled false --out "$out/$name" "$out/unsigned.apk"
 "$b/apksigner" verify --verbose --print-certs "$out/$name"

@@ -51,6 +51,7 @@ public final class Home extends Activity {
     };
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        getWindow().setDecorFitsSystemWindows(false);
         cp = getSystemService(CrossProfileApps.class);
         nfc = NfcAdapter.getDefaultAdapter(this);
     }
@@ -59,11 +60,20 @@ public final class Home extends Activity {
         visible = this;
         ScrollView page = new ScrollView(this);
         page.setBackgroundColor(0xfff0f6fc);
+        // Keep the scroll viewport clear of system icons, even while scrolling.
+        page.setClipToPadding(true);
+        page.setOnApplyWindowInsetsListener((view, insets) -> {
+            Insets safe = insets.getInsets(WindowInsets.Type.systemBars()
+                                          | WindowInsets.Type.displayCutout());
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return insets;
+        });
         body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(26), dp(66), dp(26), dp(55));
+        body.setPadding(dp(26), dp(22), dp(26), dp(24));
         page.addView(body);
         setContentView(page);
+        page.requestApplyInsets();
         boolean work = Route.work(this), here = Route.installed(this), cross = cp.canInteractAcrossProfiles();
         boolean grant = getSystemService(NotificationManager.class).isNotificationListenerAccessGranted(
                             new ComponentName(this, Listen.class));
@@ -71,7 +81,7 @@ public final class Home extends Activity {
         icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         body.addView(icon, dp(62), dp(62));
-        line((work ? "工作設定檔" : "個人設定檔") + "    /    0.3.0", 15, 0xff0067a6, 18);
+        line((work ? "工作設定檔" : "個人設定檔") + "    /    0.3.1", 15, 0xff0067a6, 18);
         line("藍環轉發", 32, 0xff102d4b, 8).setTypeface(Typeface.DEFAULT_BOLD);
         status = line("", 19, 0xff0656a0, 24);
 
